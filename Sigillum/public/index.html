@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sigillum - Certificate Authenticator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Sigillum</h1>
+            <p class="subtitle">Blockchain Certificate Authenticator</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="showTab('issue')">Issue Certificate</button>
+            <button class="tab-btn" onclick="showTab('verify')">Verify Certificate</button>
+            <button class="tab-btn" onclick="showTab('status')">Blockchain Status</button>
+        </nav>
+
+        <!-- Issue Certificate Tab -->
+        <div id="issue-tab" class="tab-content active">
+            <h2>Add New Certificate</h2>
+            <form id="certificate-form">
+                <div class="form-group">
+                    <label for="student">Student Name:</label>
+                    <input type="text" id="student" name="student" required>
+                </div>
+                <div class="form-group">
+                    <label for="course">Course Name:</label>
+                    <input type="text" id="course" name="course" required>
+                </div>
+                <div class="form-group">
+                    <label for="certNo">Certificate Number:</label>
+                    <input type="text" id="certNo" name="certNo" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add to Blockchain</button>
+            </form>
+
+            <button id="mine-button" class="mine-btn">Mine Pending Certificates</button>
+            <div id="mine-status" class="message" style="display: none;"></div>
+
+            <div id="result-area" class="result-area" style="display: none;">
+                <div id="success-message" class="message success"></div>
+                <div id="qr-display">
+                    <h3>Certificate QR Code</h3>
+                    <img id="qr-image" src="" alt="QR Code">
+                    <p class="qr-hint">Scan this QR code to verify the certificate</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verify Certificate Tab -->
+        <div id="verify-tab" class="tab-content">
+            <h2>Verify Certificate</h2>
+            
+            <div class="verify-options">
+                <div class="option-card">
+                    <h3>📋 Paste QR Code Image (Ctrl+V)</h3>
+                    <p class="info-text">Click below and paste (Ctrl+V) a QR code image to decode and verify</p>
+                    <div id="qr-image-container" style="border: 2px dashed #667eea; border-radius: 8px; padding: 20px; text-align: center; min-height: 200px; background: #f9f9f9; cursor: pointer;" onclick="this.querySelector('input').click()">
+                        <input type="file" id="qr-image-input" accept="image/*" style="display: none;" onchange="handleQRImageUpload(event)">
+                        <div id="qr-image-preview" style="display: none;">
+                            <img id="qr-pasted-image" src="" alt="QR Code" style="max-width: 300px; max-height: 300px; border-radius: 8px;">
+                            <p id="qr-decode-status" style="margin-top: 10px; color: #666;"></p>
+                        </div>
+                        <div id="qr-placeholder">
+                            <p style="font-size: 3em; margin: 10px 0;">📷</p>
+                            <p style="color: #667eea; font-weight: 600;">Click here or paste image (Ctrl+V)</p>
+                            <p style="color: #999; font-size: 0.9em; margin-top: 5px;">Or paste QR code JSON data below</p>
+                        </div>
+                    </div>
+                    <textarea id="qr-paste" placeholder='Or paste QR code JSON data here (e.g., {"student":"John","course":"CS101","certNo":"CERT001"})' rows="3" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: monospace; font-size: 0.9em; margin-top: 10px;"></textarea>
+                    <button onclick="verifyFromQR()" class="btn btn-primary" style="margin-top: 10px; width: 100%;">Verify from QR Code</button>
+                </div>
+
+                <div class="option-card">
+                    <h3>✍️ Enter Details Manually</h3>
+                    <p class="info-text">If you don't have the QR code, enter certificate details directly</p>
+                    <form id="manual-verify-form">
+                        <div class="form-group">
+                            <label for="v-student">Student Name:</label>
+                            <input type="text" id="v-student" name="student" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="v-course">Course Name:</label>
+                            <input type="text" id="v-course" name="course" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="v-certNo">Certificate Number:</label>
+                            <input type="text" id="v-certNo" name="certNo" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Verify Certificate</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="verify-result" class="result-area" style="display: none;">
+                <div id="verify-message" class="message"></div>
+                <div id="certificate-details" style="display: none; margin-top: 20px; padding: 15px; background: white; border-radius: 8px;">
+                    <h3>Certificate Details</h3>
+                    <p><strong>Student:</strong> <span id="detail-student"></span></p>
+                    <p><strong>Course:</strong> <span id="detail-course"></span></p>
+                    <p><strong>Certificate Number:</strong> <span id="detail-certno"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Tab -->
+        <div id="status-tab" class="tab-content">
+            <h2>Blockchain Status & Information</h2>
+            <button onclick="loadStatus()" class="btn btn-primary">Refresh Status</button>
+            <div id="status-display" class="status-display"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
